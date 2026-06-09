@@ -970,26 +970,56 @@ CLINICAL_FEATURES = [
 @st.cache_resource
 def load_models():
     models = {}
-    if os.path.exists("osteoporosis_rf_model.pkl"):
-        models["Random Forest"] = joblib.load("osteoporosis_rf_model.pkl")
-    if os.path.exists("svm_model.pkl"):
-        models["SVM"] = joblib.load("svm_model.pkl")
-    if os.path.exists("GB_osteoporosis_model.pkl"):
-        models["Gradient Boosting"] = joblib.load("GB_osteoporosis_model.pkl")
-    if os.path.exists("XGBoost_osteoporosis_model.json"):
-        import xgboost as xgb
-        xgb_clf = xgb.XGBClassifier()
-        xgb_clf.load_model("XGBoost_osteoporosis_model.json")
-        models["XGBoost"] = xgb_clf
-    if os.path.exists("LightGBM_osteoporosis_model.txt"):
-        import lightgbm as lgb
-        models["LightGBM"] = lgb.Booster(model_file="LightGBM_osteoporosis_model.txt")
-    if os.path.exists("MLP_osteoporosis_clinical.h5"):
-        models["MLP"] = load_model("MLP_osteoporosis_clinical.h5")
+    try:
+        if os.path.exists("osteoporosis_rf_model.pkl"):
+            models["Random Forest"] = joblib.load("osteoporosis_rf_model.pkl")
+    except Exception as e:
+        st.warning(f"Could not load Random Forest model: {e}")
+    try:
+        if os.path.exists("svm_model.pkl"):
+            models["SVM"] = joblib.load("svm_model.pkl")
+    except Exception as e:
+        st.warning(f"Could not load SVM model: {e}")
+    try:
+        if os.path.exists("GB_osteoporosis_model.pkl"):
+            models["Gradient Boosting"] = joblib.load("GB_osteoporosis_model.pkl")
+    except Exception as e:
+        st.warning(f"Could not load Gradient Boosting model: {e}")
+    try:
+        if os.path.exists("XGBoost_osteoporosis_model.json"):
+            import xgboost as xgb
+            xgb_clf = xgb.XGBClassifier()
+            xgb_clf.load_model("XGBoost_osteoporosis_model.json")
+            models["XGBoost"] = xgb_clf
+    except Exception as e:
+        st.warning(f"Could not load XGBoost model: {e}")
+    try:
+        if os.path.exists("LightGBM_osteoporosis_model.txt"):
+            import lightgbm as lgb
+            models["LightGBM"] = lgb.Booster(model_file="LightGBM_osteoporosis_model.txt")
+    except Exception as e:
+        st.warning(f"Could not load LightGBM model: {e}")
+    try:
+        if os.path.exists("MLP_osteoporosis_clinical.h5"):
+            models["MLP"] = load_model("MLP_osteoporosis_clinical.h5")
+    except Exception as e:
+        st.warning(f"Could not load MLP model: {e}")
     
-    scaler = joblib.load("clinical_scaler.pkl") if os.path.exists("clinical_scaler.pkl") else None
-    encoder = joblib.load("label_encoder.pkl") if os.path.exists("label_encoder.pkl") else None
-    cnn_model = load_model("osteoporosis_cnn_dxa.h5") if os.path.exists("osteoporosis_cnn_dxa.h5") else None
+    try:
+        scaler = joblib.load("clinical_scaler.pkl") if os.path.exists("clinical_scaler.pkl") else None
+    except Exception as e:
+        st.warning(f"Could not load scaler: {e}")
+        scaler = None
+    try:
+        encoder = joblib.load("label_encoder.pkl") if os.path.exists("label_encoder.pkl") else None
+    except Exception as e:
+        st.warning(f"Could not load encoder: {e}")
+        encoder = None
+    try:
+        cnn_model = load_model("osteoporosis_cnn_dxa.h5") if os.path.exists("osteoporosis_cnn_dxa.h5") else None
+    except Exception as e:
+        st.warning(f"Could not load CNN model: {e}")
+        cnn_model = None
     
     return models, scaler, encoder, cnn_model
 

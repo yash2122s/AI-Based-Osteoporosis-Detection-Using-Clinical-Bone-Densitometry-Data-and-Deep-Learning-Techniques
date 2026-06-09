@@ -1,10 +1,10 @@
 streamlit
-numpy
+numpy==2.2.6
 pandas
-joblib
-scikit-learn
-xgboost
-lightgbm
+joblib==1.5.3
+scikit-learn==1.7.2
+xgboost==3.2.0
+lightgbm==4.6.0
 tensorflow-cpu
 keras
 Pillow
