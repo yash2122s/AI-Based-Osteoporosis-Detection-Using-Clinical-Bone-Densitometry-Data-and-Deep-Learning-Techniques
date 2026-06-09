@@ -4,6 +4,8 @@ Welcome to **OsteoAI**, a cutting-edge, premium web application built to predict
 
 This system features a highly professional glassmorphism UI, a secure multi-role environment (Patient, Doctor, Admin), and a fully dynamic Doctor Management System.
 
+**🚀 Live Demo:** [https://ai-based-osteoporosis-detection-system.streamlit.app/](https://ai-based-osteoporosis-detection-system.streamlit.app/)
+
 ---
 
 ## ✨ Key Features
