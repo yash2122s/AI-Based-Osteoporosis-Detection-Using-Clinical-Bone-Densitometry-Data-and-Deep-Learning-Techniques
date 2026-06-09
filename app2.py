@@ -765,7 +765,7 @@ def patient_doctor_directory_ui():
     st.markdown("**Medical certificate**")
     cpath = (doc.get("certificate") or "").strip()
     if cpath and os.path.isfile(cpath):
-        st.image(cpath, use_container_width=True)
+        st.image(cpath, width=300)
     else:
         st.caption("Certificate image not on file (add file path in database under `assets/doctors/`).")
 
