@@ -734,7 +734,7 @@ def patient_doctor_directory_ui():
         st.markdown("**Profile photo**")
         ppath = (doc.get("photo") or "").strip()
         if ppath and os.path.isfile(ppath):
-            st.image(ppath, use_container_width=True)
+            st.image(ppath, width=180)
         else:
             st.markdown(
                 '<div style="padding:2rem;text-align:center;background:#f1f5f9;border-radius:12px;color:#64748b;">No photo on file</div>',
@@ -1859,7 +1859,7 @@ with tabs[1]:
     
     if img_file:
         img = Image.open(img_file).convert("RGB")
-        st.image(img, width=320, caption="Uploaded Image")
+        st.image(img, width=220, caption="Uploaded Image")
         
         if st.button("🧠 Predict from Image"):
             if cnn_model is None:
