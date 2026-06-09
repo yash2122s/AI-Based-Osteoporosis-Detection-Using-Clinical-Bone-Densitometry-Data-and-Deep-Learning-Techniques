@@ -1041,68 +1041,374 @@ if "selected_doctor_email" not in st.session_state:
     st.session_state["selected_doctor_email"] = None
 
 # ─────────────────────────────────────────────────
-# AUTH UI - CSS STYLING
+# PREMIUM UI - CSS STYLING
 # ─────────────────────────────────────────────────
 
+PREMIUM_CSS = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+/* ═══ GLOBAL ═══ */
+.stApp {
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1040 50%, #0d1530 100%) !important;
+    font-family: 'Inter', -apple-system, sans-serif !important;
+    color: #e2e8f0 !important;
+}
+html, body, [class*="css"] {
+    font-family: 'Inter', -apple-system, sans-serif !important;
+}
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+header[data-testid="stHeader"] {
+    background: rgba(10, 14, 39, 0.8) !important;
+    backdrop-filter: blur(20px);
+}
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.4); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
+
+/* ═══ SIDEBAR ═══ */
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #12153a 0%, #1a1040 100%) !important;
+    border-right: 1px solid rgba(124,58,237,0.15) !important;
+}
+[data-testid="stSidebar"] [data-testid="stMarkdown"] {
+    color: #e2e8f0;
+}
+
+/* ═══ INPUTS ═══ */
+.stTextInput > div > div > input,
+.stNumberInput > div > div > input {
+    background: rgba(255,255,255,0.05) !important;
+    border: 1px solid rgba(124,58,237,0.25) !important;
+    border-radius: 12px !important;
+    color: #e2e8f0 !important;
+    padding: 12px 16px !important;
+    font-family: 'Inter', sans-serif !important;
+    transition: all 0.3s ease !important;
+}
+.stTextInput > div > div > input:focus,
+.stNumberInput > div > div > input:focus {
+    border-color: #7c3aed !important;
+    box-shadow: 0 0 20px rgba(124,58,237,0.15) !important;
+}
+.stTextInput label, .stNumberInput label, .stSelectbox label, .stFileUploader label {
+    color: #94a3b8 !important;
+    font-weight: 500 !important;
+    font-size: 0.9rem !important;
+}
+.stSelectbox > div > div {
+    background: rgba(255,255,255,0.05) !important;
+    border: 1px solid rgba(124,58,237,0.25) !important;
+    border-radius: 12px !important;
+    color: #e2e8f0 !important;
+}
+
+/* ═══ BUTTONS ═══ */
+.stButton > button {
+    background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 10px 28px !important;
+    font-weight: 600 !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 0.95rem !important;
+    letter-spacing: 0.3px;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 4px 15px rgba(124,58,237,0.25);
+}
+.stButton > button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 30px rgba(124,58,237,0.4) !important;
+}
+.stButton > button:active {
+    transform: translateY(0) !important;
+}
+
+/* ═══ TABS ═══ */
+.stTabs [data-baseweb="tab-list"] {
+    background: rgba(255,255,255,0.03) !important;
+    border-radius: 16px !important;
+    padding: 6px !important;
+    gap: 6px !important;
+    border: 1px solid rgba(124,58,237,0.12);
+}
+.stTabs [data-baseweb="tab"] {
+    border-radius: 12px !important;
+    color: #64748b !important;
+    font-weight: 500 !important;
+    padding: 12px 20px !important;
+    transition: all 0.3s ease !important;
+    background: transparent !important;
+}
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(135deg, #7c3aed, #06b6d4) !important;
+    color: white !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 15px rgba(124,58,237,0.3);
+}
+
+/* ═══ METRICS ═══ */
+[data-testid="stMetric"] {
+    background: rgba(255,255,255,0.04) !important;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(124,58,237,0.15) !important;
+    border-radius: 16px !important;
+    padding: 20px 24px !important;
+    transition: all 0.3s ease !important;
+}
+[data-testid="stMetric"]:hover {
+    border-color: rgba(124,58,237,0.4) !important;
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(124,58,237,0.12);
+}
+[data-testid="stMetric"] label {
+    color: #94a3b8 !important;
+    font-weight: 500 !important;
+    font-size: 0.85rem !important;
+}
+[data-testid="stMetric"] [data-testid="stMetricValue"] {
+    color: #f1f5f9 !important;
+    font-weight: 700 !important;
+    font-size: 1.8rem !important;
+}
+
+/* ═══ DATAFRAME ═══ */
+.stDataFrame {
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    border: 1px solid rgba(124,58,237,0.15) !important;
+}
+
+/* ═══ DIVIDER ═══ */
+hr {
+    border-color: rgba(124,58,237,0.12) !important;
+    margin: 1.5rem 0 !important;
+}
+
+/* ═══ FILE UPLOADER ═══ */
+[data-testid="stFileUploader"] {
+    background: rgba(255,255,255,0.03);
+    border: 2px dashed rgba(124,58,237,0.25);
+    border-radius: 16px;
+    padding: 20px;
+    transition: all 0.3s ease;
+}
+[data-testid="stFileUploader"]:hover {
+    border-color: rgba(124,58,237,0.5);
+}
+
+/* ═══ ALERTS ═══ */
+[data-testid="stAlert"] {
+    border-radius: 12px !important;
+    backdrop-filter: blur(10px);
+}
+
+/* ═══ EXPANDER ═══ */
+.streamlit-expanderHeader {
+    background: rgba(255,255,255,0.03) !important;
+    border-radius: 12px !important;
+    color: #e2e8f0 !important;
+}
+
+/* ═══ RADIO ═══ */
+.stRadio label {
+    color: #94a3b8 !important;
+}
+.stRadio [role="radiogroup"] label {
+    color: #e2e8f0 !important;
+}
+
+/* ═══ CHECKBOX ═══ */
+.stCheckbox label span {
+    color: #94a3b8 !important;
+}
+
+/* ═══ CUSTOM CLASSES ═══ */
+.glass-card {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(24px);
+    border: 1px solid rgba(124,58,237,0.18);
+    border-radius: 20px;
+    padding: 2rem 2.5rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    transition: all 0.4s ease;
+}
+.glass-card:hover {
+    border-color: rgba(124,58,237,0.35);
+    box-shadow: 0 16px 48px rgba(124,58,237,0.1);
+}
+
+.hero-title {
+    font-size: 2.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #c084fc 0%, #7c3aed 30%, #06b6d4 70%, #22d3ee 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-align: center;
+    margin-bottom: 0.3rem;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+}
+
+.hero-subtitle {
+    text-align: center;
+    color: #64748b;
+    font-size: 1.1rem;
+    font-weight: 400;
+    margin-bottom: 2rem;
+}
+
+.login-header {
+    text-align: center;
+    padding: 2rem 0 1.5rem 0;
+}
+.login-header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #c084fc, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+}
+.login-header p {
+    color: #64748b;
+    font-size: 1rem;
+}
+
+.login-card-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 0.3rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.login-card-subtitle {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-bottom: 1rem;
+}
+
+.result-card {
+    border-radius: 20px;
+    padding: 2rem;
+    margin: 1rem 0;
+    backdrop-filter: blur(20px);
+    animation: fadeInUp 0.5s ease;
+}
+.result-normal {
+    background: linear-gradient(135deg, rgba(34,197,94,0.12), rgba(16,185,129,0.08));
+    border: 1px solid rgba(34,197,94,0.25);
+}
+.result-osteopenia {
+    background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(251,191,36,0.08));
+    border: 1px solid rgba(245,158,11,0.25);
+}
+.result-osteoporosis {
+    background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(248,113,113,0.08));
+    border: 1px solid rgba(239,68,68,0.25);
+}
+.result-label {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+.result-confidence {
+    font-size: 1rem;
+    color: #94a3b8;
+    margin-bottom: 1rem;
+}
+
+.prob-bar-container {
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px;
+    height: 28px;
+    margin: 8px 0;
+    overflow: hidden;
+    position: relative;
+}
+.prob-bar {
+    height: 100%;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    padding-left: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: white;
+    transition: width 1s ease;
+}
+.prob-bar-normal { background: linear-gradient(90deg, #22c55e, #16a34a); }
+.prob-bar-osteopenia { background: linear-gradient(90deg, #f59e0b, #d97706); }
+.prob-bar-osteoporosis { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+.sidebar-profile {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(124,58,237,0.15);
+    border-radius: 16px;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+.sidebar-profile h4 {
+    color: #e2e8f0;
+    margin: 0.5rem 0 0.2rem;
+    font-size: 1rem;
+}
+.sidebar-profile .role-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+.badge-admin { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1a1040; }
+.badge-doctor { background: linear-gradient(135deg, #06b6d4, #0891b2); color: white; }
+.badge-patient { background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white; }
+
+.feature-card {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(124,58,237,0.12);
+    border-radius: 16px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+.feature-card:hover {
+    border-color: rgba(124,58,237,0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(124,58,237,0.1);
+}
+.feature-card .icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+.feature-card h4 { color: #e2e8f0; margin: 0; font-weight: 600; }
+.feature-card p { color: #64748b; font-size: 0.85rem; margin: 0.5rem 0 0; }
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(124,58,237,0.1); }
+    50% { box-shadow: 0 0 40px rgba(124,58,237,0.2); }
+}
+.animate-in {
+    animation: fadeInUp 0.6s ease forwards;
+}
+</style>
+"""
+
 def apply_custom_css():
-    st.markdown("""
-    <style>
-    .stApp {
-        background: #f5f7fb;
-    }
-
-    /* CARD */
-    .card {
-        background: white;
-        border-radius: 18px;
-        box-shadow: 0 15px 35px rgba(0,0,0,0.08);
-        overflow: hidden;
-        max-width: 420px;
-        margin: auto;
-    }
-
-    /* HEADER */
-    .card-header-blue {
-        background: linear-gradient(135deg,#3b82f6,#2563eb);
-        color: white;
-        padding: 30px;
-        font-size: 22px;
-        font-weight: bold;
-        text-align: center;
-    }
-
-    .card-header-purple {
-        background: linear-gradient(135deg,#7c3aed,#9333ea);
-        color: white;
-        padding: 30px;
-        font-size: 22px;
-        font-weight: bold;
-        text-align: center;
-    }
-
-    /* BODY */
-    .card-body {
-        padding: 25px;
-    }
-
-    /* INPUT */
-    .stTextInput input {
-        border-radius: 12px !important;
-        padding: 10px !important;
-    }
-
-    /* BUTTON */
-    .stButton button {
-        width: 100%;
-        height: 45px;
-        border-radius: 12px;
-        font-weight: bold;
-        background: linear-gradient(135deg,#3b82f6,#9333ea);
-        color: white;
-        border: none;
-    }
-    </style>
-    """, unsafe_allow_html=True)
+    st.markdown(PREMIUM_CSS, unsafe_allow_html=True)
 
 # ─────────────────────────────────────────────────
 # AUTH FORMS
@@ -1194,18 +1500,38 @@ def register_patient():
 
 if not st.session_state["logged_in"]:
     apply_custom_css()
-    st.markdown("<h2 style='text-align:center;'>Login Page</h2>", unsafe_allow_html=True)
-    
+
+    # ─── HERO HEADER ───
+    st.markdown("""
+    <div class="login-header animate-in">
+        <h1>🦴 OsteoAI</h1>
+        <p>AI-Powered Osteoporosis Detection & Bone Health Platform</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # ─── FEATURE CARDS ───
+    fc1, fc2, fc3 = st.columns(3)
+    with fc1:
+        st.markdown('<div class="feature-card animate-in"><div class="icon">🧪</div><h4>Clinical Analysis</h4><p>10+ bone density parameters</p></div>', unsafe_allow_html=True)
+    with fc2:
+        st.markdown('<div class="feature-card animate-in"><div class="icon">🖼️</div><h4>DXA Scan AI</h4><p>CNN-powered image analysis</p></div>', unsafe_allow_html=True)
+    with fc3:
+        st.markdown('<div class="feature-card animate-in"><div class="icon">💬</div><h4>Doctor Chat</h4><p>Connect with specialists</p></div>', unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
     col1, col2 = st.columns(2)
 
-    # ─── LEFT → ADMIN
+    # ─── LEFT → ADMIN / DOCTOR ───
     with col1:
-        st.markdown("### Admin / Doctor Login")
+        st.markdown('<div class="glass-card animate-in">', unsafe_allow_html=True)
+        st.markdown('<div class="login-card-title">🛡️ Admin / Doctor Portal</div>', unsafe_allow_html=True)
+        st.markdown('<div class="login-card-subtitle">Access administrative and clinical tools</div>', unsafe_allow_html=True)
+
         admin_email = st.text_input("Email", placeholder="Enter your email", key="admin_email")
         admin_pass = st.text_input("Password", type="password", placeholder="Enter your password", key="admin_pass")
-        st.checkbox("Remember me", key="admin_rem")
 
-        if st.button("Login as Admin/Doctor", key="admin_login"):
+        if st.button("Sign In as Admin / Doctor", key="admin_login", use_container_width=True):
             if admin_email and admin_pass:
                 result = authenticate_user(admin_email, admin_pass)
                 if result:
@@ -1221,16 +1547,19 @@ if not st.session_state["logged_in"]:
                 else:
                     st.error("Invalid email or password.")
             else:
-                st.warning("Enter credentials")
+                st.warning("Please enter your credentials.")
+        st.markdown('</div>', unsafe_allow_html=True)
 
-    # ─── RIGHT → USER (Patient role)
+    # ─── RIGHT → PATIENT ───
     with col2:
-        st.markdown("### User Login")
+        st.markdown('<div class="glass-card animate-in">', unsafe_allow_html=True)
+        st.markdown('<div class="login-card-title">👤 Patient Portal</div>', unsafe_allow_html=True)
+        st.markdown('<div class="login-card-subtitle">Check your bone health & connect with doctors</div>', unsafe_allow_html=True)
+
         patient_email = st.text_input("Email", placeholder="Enter your email", key="patient_email")
         patient_pass = st.text_input("Password", type="password", placeholder="Enter your password", key="patient_pass")
-        st.checkbox("Remember me", key="patient_rem")
 
-        if st.button("Login as User", key="patient_login"):
+        if st.button("Sign In as Patient", key="patient_login", use_container_width=True):
             if patient_email and patient_pass:
                 result = authenticate_user(patient_email, patient_pass)
                 if result:
@@ -1242,19 +1571,28 @@ if not st.session_state["logged_in"]:
                         st.session_state["role"] = role
                         st.rerun()
                     else:
-                        st.error("This login is for user accounts only.")
+                        st.error("This login is for patient accounts only.")
                 else:
                     st.error("Invalid email or password.")
             else:
-                st.warning("Enter credentials")
+                st.warning("Please enter your credentials.")
 
-        st.divider()
-        st.markdown("#### Create User Account")
-        if st.button("Sign Up", key="toggle_register"):
+        st.markdown('<hr style="border-color: rgba(124,58,237,0.15); margin: 1.5rem 0;">', unsafe_allow_html=True)
+
+        if st.button("✨ Create New Account", key="toggle_register", use_container_width=True):
             st.session_state["show_register"] = not st.session_state["show_register"]
 
         if st.session_state["show_register"]:
             register_patient()
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    # ─── FOOTER ───
+    st.markdown("""
+    <div style="text-align:center; margin-top:3rem; color:#475569; font-size:0.8rem;">
+        <p>Powered by Deep Learning & Clinical Bone Densitometry Data</p>
+        <p style="color:#64748b;">🔒 Your data is encrypted and secure</p>
+    </div>
+    """, unsafe_allow_html=True)
 
     st.stop()
 
@@ -1262,15 +1600,30 @@ if not st.session_state["logged_in"]:
 # MAIN APP - AUTHENTICATED USER
 # ═══════════════════════════════════════════════════════════════════
 
-st.title("🦴 Osteoporosis Detection System")
-st.write("AI-based prediction using **Clinical Data** or **DXA Images**")
+apply_custom_css()
 
-# Sidebar
+# ─── Gradient header ───
+st.markdown("""
+<div class="animate-in">
+    <div class="hero-title">🦴 Osteoporosis Detection System</div>
+    <div class="hero-subtitle">AI-powered prediction using Clinical Data & DXA Imaging</div>
+</div>
+""", unsafe_allow_html=True)
+
+# ─── Sidebar profile ───
 role = st.session_state.get("role", "Patient")
 role_icon = "👑" if role == "Admin" else "🩺" if role == "Doctor" else "👤"
+badge_class = "badge-admin" if role == "Admin" else "badge-doctor" if role == "Doctor" else "badge-patient"
 
-st.sidebar.markdown(f"**{role_icon} {st.session_state['user_name']} ({role})**")
-if st.sidebar.button("Log Out"):
+st.sidebar.markdown(f"""
+<div class="sidebar-profile">
+    <div style="font-size:2.5rem;">{role_icon}</div>
+    <h4>{st.session_state['user_name']}</h4>
+    <span class="role-badge {badge_class}">{role.upper()}</span>
+</div>
+""", unsafe_allow_html=True)
+
+if st.sidebar.button("🚪 Log Out", use_container_width=True):
     st.session_state["logged_in"] = False
     st.session_state["user_name"] = ""
     st.session_state["user_email"] = ""
@@ -1416,43 +1769,80 @@ with tabs[0]:
             if user_email:
                 save_prediction(user_email, label, max_prob, model_name)
             
-            st.success(f"📌 Predicted Class: **{label}**")
+            # ─── STYLED RESULT CARD ───
+            result_class = "result-normal" if label == "Normal" else "result-osteopenia" if label == "Osteopenia" else "result-osteoporosis"
+            result_emoji = "🟢" if label == "Normal" else "🟡" if label == "Osteopenia" else "🔴"
+            result_color = "#22c55e" if label == "Normal" else "#f59e0b" if label == "Osteopenia" else "#ef4444"
+            
+            st.markdown(f"""
+            <div class="result-card {result_class} animate-in">
+                <div class="result-label" style="color:{result_color};">{result_emoji} {label}</div>
+                <div class="result-confidence">Confidence: {max_prob*100:.1f}% — Model: {model_name}</div>
+            </div>
+            """, unsafe_allow_html=True)
 
-            st.write("### Probability Distribution")
+            # ─── ANIMATED PROBABILITY BARS ───
+            st.markdown('<div class="glass-card animate-in" style="padding:1.5rem;">', unsafe_allow_html=True)
+            st.markdown("<h4 style='color:#e2e8f0; margin-bottom:1rem;'>📊 Probability Distribution</h4>", unsafe_allow_html=True)
             for cls, p in zip(CLASS_NAMES, prob[0]):
-                st.write(f"- {cls}: {p*100:.2f}%")
+                bar_class = "prob-bar-normal" if cls == "Normal" else "prob-bar-osteopenia" if cls == "Osteopenia" else "prob-bar-osteoporosis"
+                width = max(p * 100, 2)
+                st.markdown(f"""
+                <div style="display:flex; align-items:center; margin:6px 0;">
+                    <span style="width:120px; color:#94a3b8; font-size:0.85rem; font-weight:500;">{cls}</span>
+                    <div class="prob-bar-container" style="flex:1;">
+                        <div class="prob-bar {bar_class}" style="width:{width}%;">{p*100:.1f}%</div>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+            st.markdown('</div>', unsafe_allow_html=True)
 
-            st.markdown("## 🩺 Personalized Health Guidance")
+            # ─── HEALTH GUIDANCE ───
+            st.markdown('<div class="glass-card animate-in" style="padding:1.5rem; margin-top:1rem;">', unsafe_allow_html=True)
+            st.markdown("<h4 style='color:#e2e8f0;'>🩺 Personalized Health Guidance</h4>", unsafe_allow_html=True)
 
             if label == "Normal":
-                st.info("""
-🟢 **Bone Status: Normal**
-- Maintain active lifestyle (walking, yoga)
-- Daily sunlight 20 minutes
-- Calcium-rich foods (milk, ragi, eggs)
-- Limit tea/coffee & avoid smoking
-📌 Follow-up: Bone health check every 1–2 years
-""")
+                st.markdown(f"""
+                <div style="color:#86efac; font-weight:600; margin:0.5rem 0;">🟢 Bone Status: Normal — Low Risk</div>
+                <ul style="color:#94a3b8; line-height:2;">
+                    <li>Maintain active lifestyle — walking, yoga, swimming</li>
+                    <li>Daily sunlight for 20 minutes (Vitamin D)</li>
+                    <li>Calcium-rich foods — milk, ragi, eggs, leafy greens</li>
+                    <li>Limit tea/coffee & avoid smoking</li>
+                </ul>
+                <div style="color:#64748b; font-size:0.85rem; margin-top:0.5rem;">📌 Follow-up: Bone health check every 1–2 years</div>
+                """, unsafe_allow_html=True)
             elif label == "Osteopenia":
-                st.warning("""
-🟡 **Bone Status: Osteopenia — Medium Risk**
-- Strength training & weight-bearing exercises
-- Calcium + Vitamin D supplements (doctor advice)
-- More protein food intake
-- Avoid fizzy drinks like cola
-🏠 Safety Tips: Anti-slip mats • Proper footwear • Avoid sudden bending
-📌 Follow-up: Bone scan every 12 months
-""")
+                st.markdown(f"""
+                <div style="color:#fbbf24; font-weight:600; margin:0.5rem 0;">🟡 Bone Status: Osteopenia — Medium Risk</div>
+                <ul style="color:#94a3b8; line-height:2;">
+                    <li>Strength training & weight-bearing exercises</li>
+                    <li>Calcium + Vitamin D supplements (consult doctor)</li>
+                    <li>Increase protein intake</li>
+                    <li>Avoid carbonated drinks like cola</li>
+                </ul>
+                <div style="color:#64748b; font-size:0.85rem; margin-top:0.5rem;">🏠 Safety: Anti-slip mats • Proper footwear • Avoid sudden bending</div>
+                <div style="color:#64748b; font-size:0.85rem;">📌 Follow-up: Bone scan every 12 months</div>
+                """, unsafe_allow_html=True)
             else:
-                st.error("""
-🔴 **Bone Status: Osteoporosis — High Fracture Risk**
-➡ Urgent medical consultation needed!
-Treatment: Bisphosphonates / Denosumab / Teriparatide + Calcium + Vitamin D
-🚫 Avoid: Running / jumping / Lifting heavy objects / Slippery surfaces
-🏥 Physiotherapy recommended for balance & posture
-""")
+                st.markdown(f"""
+                <div style="color:#f87171; font-weight:600; margin:0.5rem 0;">🔴 Bone Status: Osteoporosis — High Fracture Risk</div>
+                <ul style="color:#94a3b8; line-height:2;">
+                    <li><strong style="color:#f87171;">⚡ Urgent medical consultation needed!</strong></li>
+                    <li>Treatment: Bisphosphonates / Denosumab / Teriparatide</li>
+                    <li>Calcium + Vitamin D supplementation</li>
+                    <li>Physiotherapy for balance & posture</li>
+                </ul>
+                <div style="color:#64748b; font-size:0.85rem; margin-top:0.5rem;">🚫 Avoid: Running, jumping, heavy lifting, slippery surfaces</div>
+                """, unsafe_allow_html=True)
 
-            st.caption("⚠ AI assists in decision-making — Final confirmation by doctor is mandatory.")
+            st.markdown('</div>', unsafe_allow_html=True)
+
+            st.markdown("""
+            <div style="text-align:center; margin-top:1rem; padding:0.8rem; border-radius:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(124,58,237,0.1);">
+                <span style="color:#64748b; font-size:0.85rem;">⚠️ AI assists in decision-making — Final confirmation by a qualified doctor is mandatory.</span>
+            </div>
+            """, unsafe_allow_html=True)
 
         except Exception as e:
             st.error(f"Error: {e}")
@@ -1491,19 +1881,44 @@ with tabs[1]:
                     if user_email:
                         save_prediction(user_email, label, confidence, "CNN_DXA")
                     
-                    st.success(f"Predicted: **{label}** ({confidence*100:.2f}% confidence)")
+                    # ─── STYLED DXA RESULT ───
+                    result_class = "result-normal" if label == "Normal" else "result-osteopenia" if label == "Osteopenia" else "result-osteoporosis"
+                    result_emoji = "🟢" if label == "Normal" else "🟡" if label == "Osteopenia" else "🔴"
+                    result_color = "#22c55e" if label == "Normal" else "#f59e0b" if label == "Osteopenia" else "#ef4444"
                     
-                    st.write("### CNN Confidence Scores:")
+                    st.markdown(f"""
+                    <div class="result-card {result_class} animate-in">
+                        <div class="result-label" style="color:{result_color};">{result_emoji} {label}</div>
+                        <div class="result-confidence">Confidence: {confidence*100:.1f}% — Model: CNN DXA</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                    
+                    st.markdown('<div class="glass-card animate-in" style="padding:1.5rem;">', unsafe_allow_html=True)
+                    st.markdown("<h4 style='color:#e2e8f0; margin-bottom:1rem;'>📊 CNN Confidence Scores</h4>", unsafe_allow_html=True)
                     for cls, p in zip(CLASS_NAMES, preds[0]):
-                        st.write(f"- {cls}: {p*100:.2f}%")
+                        bar_class = "prob-bar-normal" if cls == "Normal" else "prob-bar-osteopenia" if cls == "Osteopenia" else "prob-bar-osteoporosis"
+                        width = max(p * 100, 2)
+                        st.markdown(f"""
+                        <div style="display:flex; align-items:center; margin:6px 0;">
+                            <span style="width:120px; color:#94a3b8; font-size:0.85rem; font-weight:500;">{cls}</span>
+                            <div class="prob-bar-container" style="flex:1;">
+                                <div class="prob-bar {bar_class}" style="width:{width}%;">{p*100:.1f}%</div>
+                            </div>
+                        </div>
+                        """, unsafe_allow_html=True)
+                    st.markdown('</div>', unsafe_allow_html=True)
                     
-                    st.markdown("### 🩺 Guidance (DXA)")
-                    if label == "Normal":
-                        st.info("Healthy bones — Maintain balanced nutrition & exercise.")
-                    elif label == "Osteopenia":
-                        st.warning("Weak bones detected — Follow diet + exercise precautions.")
-                    else:
-                        st.error("High bone loss — Consult ortho doctor immediately.")
+                    guidance_text = {
+                        "Normal": ("🟢", "#86efac", "Healthy bones — Maintain balanced nutrition & regular exercise."),
+                        "Osteopenia": ("🟡", "#fbbf24", "Bone weakness detected — Follow diet + exercise precautions. Consult doctor."),
+                        "Osteoporosis": ("🔴", "#f87171", "Significant bone loss — Consult an orthopedic specialist immediately.")
+                    }
+                    emoji, color, text = guidance_text.get(label, ("ℹ️", "#94a3b8", ""))
+                    st.markdown(f"""
+                    <div class="glass-card animate-in" style="padding:1.2rem; margin-top:1rem;">
+                        <span style="color:{color}; font-weight:600;">{emoji} {text}</span>
+                    </div>
+                    """, unsafe_allow_html=True)
                 
                 except Exception as e:
                     st.error(f"❌ Prediction error: {str(e)}")
