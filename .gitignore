@@ -27,5 +27,4 @@ Thumbs.db
 # Jupyter
 .ipynb_checkpoints/
 
-# Large model files (exceeds GitHub 100MB limit)
-osteoporosis_cnn_dxa.h5
+# Large model files tracked via Git LFS
