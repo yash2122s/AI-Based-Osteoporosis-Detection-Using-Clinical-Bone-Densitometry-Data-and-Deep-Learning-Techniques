@@ -6,6 +6,7 @@ import os
 import sqlite3
 import bcrypt
 import datetime
+import uuid
 from PIL import Image
 from tensorflow.keras.models import load_model as _load_model
 from tensorflow.keras.layers import InputLayer as _InputLayer
@@ -30,8 +31,6 @@ def load_model(*args, **kwargs):
 # Built-in doctors (users table + doctors profile rows)
 DEFAULT_DOCTORS = [
     ("Dr. Ayesha Khan", "dr.ayesha@example.com"),
-    ("Dr. Rahul Sharma", "dr.rahul@example.com"),
-    ("Dr. Priya Singh", "dr.priya@example.com"),
 ]
 
 DOCTOR_ASSETS_DIR = os.path.join("assets", "doctors")
@@ -47,28 +46,6 @@ DEFAULT_DOCTOR_PROFILES = [
         "photo": os.path.join("assets", "doctors", "dr_ayesha_photo.png"),
         "certificate": os.path.join("assets", "doctors", "dr_ayesha_cert.png"),
         "license_no": "MCI-RH-2012-44102",
-    },
-    {
-        "email": "dr.rahul@example.com",
-        "name": "Dr. Rahul Sharma",
-        "specialization": "Orthopedics & Osteoporosis Care",
-        "experience": "18 years",
-        "hospital": "Sunrise Orthopedic Hospital",
-        "phone": "+91 91234 56780",
-        "photo": os.path.join("assets", "doctors", "dr_rahul_photo.jpg"),
-        "certificate": os.path.join("assets", "doctors", "dr_rahul_cert.jpg"),
-        "license_no": "MCI-ORTHO-2008-22991",
-    },
-    {
-        "email": "dr.priya@example.com",
-        "name": "Dr. Priya Singh",
-        "specialization": "Endocrinology & Women's Bone Health",
-        "experience": "9 years",
-        "hospital": "Hope Women's Health Clinic",
-        "phone": "+91 99887 76655",
-        "photo": os.path.join("assets", "doctors", "dr_priya_photo.jpg"),
-        "certificate": os.path.join("assets", "doctors", "dr_priya_cert.jpg"),
-        "license_no": "MCI-ENDO-2017-11880",
     },
 ]
 
@@ -147,6 +124,8 @@ def init_db():
     ''')
 
     os.makedirs(DOCTOR_ASSETS_DIR, exist_ok=True)
+    os.makedirs(os.path.join(DOCTOR_ASSETS_DIR, "photos"), exist_ok=True)
+    os.makedirs(os.path.join(DOCTOR_ASSETS_DIR, "certificates"), exist_ok=True)
 
     # Insert default built-in doctors if not already present
     for doc_name, doc_email in DEFAULT_DOCTORS:
@@ -1947,3 +1926,132 @@ with tabs[2]:
             st.dataframe(df, use_container_width=True)
         else:
             st.info("No predictions yet")
+            
+        st.divider()
+        st.subheader("👨‍⚕️ Doctor Management System")
+        
+        doc_tabs = st.tabs(["➕ Add Doctor", "✏️ Edit Doctor", "🗑️ Delete Doctor"])
+        
+        # --- ADD DOCTOR ---
+        with doc_tabs[0]:
+            with st.form("add_doctor_form", clear_on_submit=True):
+                st.markdown("#### New Doctor Profile")
+                colA, colB = st.columns(2)
+                with colA:
+                    new_name = st.text_input("Full Name*")
+                    new_email = st.text_input("Email Address*")
+                    new_pass = st.text_input("Temporary Password*", type="password")
+                    new_spec = st.text_input("Specialization")
+                    new_exp = st.text_input("Years of Experience")
+                with colB:
+                    new_hosp = st.text_input("Hospital / Clinic")
+                    new_phone = st.text_input("Phone Number")
+                    new_lic = st.text_input("License Number*")
+                    new_photo = st.file_uploader("Profile Photo (.jpg, .png)", type=["jpg", "jpeg", "png"])
+                    new_cert = st.file_uploader("Medical Certificate (.jpg, .png)", type=["jpg", "jpeg", "png"])
+                
+                submitted = st.form_submit_button("✅ Add Doctor")
+                if submitted:
+                    if not new_name or not new_email or not new_pass or not new_lic:
+                        st.error("Please fill in all mandatory fields (*)")
+                    else:
+                        conn = sqlite3.connect('app.db')
+                        c = conn.cursor()
+                        # Check if email exists
+                        c.execute("SELECT 1 FROM users WHERE email=?", (new_email.lower().strip(),))
+                        if c.fetchone():
+                            st.error("Email already exists!")
+                        else:
+                            # Save files
+                            photo_path = ""
+                            cert_path = ""
+                            if new_photo:
+                                ext = new_photo.name.split(".")[-1]
+                                photo_path = os.path.join("assets", "doctors", "photos", f"{uuid.uuid4().hex}.{ext}")
+                                with open(photo_path, "wb") as f:
+                                    f.write(new_photo.getbuffer())
+                            if new_cert:
+                                ext = new_cert.name.split(".")[-1]
+                                cert_path = os.path.join("assets", "doctors", "certificates", f"{uuid.uuid4().hex}.{ext}")
+                                with open(cert_path, "wb") as f:
+                                    f.write(new_cert.getbuffer())
+                            
+                            # Insert into users
+                            hashed_pw = bcrypt.hashpw(new_pass.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+                            c.execute("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, 'Doctor')", 
+                                      (new_name, new_email.lower().strip(), hashed_pw))
+                            
+                            # Insert into doctors
+                            c.execute("""INSERT INTO doctors (name, email, specialization, experience, hospital, phone, license_no, photo, certificate)
+                                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""", 
+                                      (new_name, new_email.lower().strip(), new_spec, new_exp, new_hosp, new_phone, new_lic, photo_path, cert_path))
+                            conn.commit()
+                            st.success(f"Successfully added Dr. {new_name}!")
+                        conn.close()
+
+        # --- EDIT DOCTOR ---
+        with doc_tabs[1]:
+            conn = sqlite3.connect('app.db')
+            c = conn.cursor()
+            c.execute("SELECT email, name FROM users WHERE role='Doctor'")
+            all_docs = c.fetchall()
+            conn.close()
+            
+            if all_docs:
+                doc_dict = {f"{d[1]} ({d[0]})": d[0] for d in all_docs}
+                edit_sel = st.selectbox("Select Doctor to Edit", list(doc_dict.keys()), key="edit_sel")
+                sel_email = doc_dict[edit_sel]
+                
+                conn = sqlite3.connect('app.db')
+                c = conn.cursor()
+                c.execute("SELECT name, specialization, experience, hospital, phone, license_no FROM doctors WHERE email=?", (sel_email,))
+                doc_data = c.fetchone()
+                conn.close()
+                
+                if doc_data:
+                    with st.form("edit_doctor_form"):
+                        st.markdown(f"#### Editing {doc_data[0]}")
+                        ecolA, ecolB = st.columns(2)
+                        with ecolA:
+                            e_name = st.text_input("Name", value=doc_data[0])
+                            e_spec = st.text_input("Specialization", value=doc_data[1] or "")
+                            e_exp = st.text_input("Experience", value=doc_data[2] or "")
+                        with ecolB:
+                            e_hosp = st.text_input("Hospital", value=doc_data[3] or "")
+                            e_phone = st.text_input("Phone", value=doc_data[4] or "")
+                            e_lic = st.text_input("License", value=doc_data[5] or "")
+                        
+                        st.markdown("*(To update photo or certificate, delete and re-add the doctor for now)*")
+                        
+                        if st.form_submit_button("💾 Save Changes"):
+                            conn = sqlite3.connect('app.db')
+                            c = conn.cursor()
+                            c.execute("""UPDATE doctors SET name=?, specialization=?, experience=?, hospital=?, phone=?, license_no=? WHERE email=?""",
+                                      (e_name, e_spec, e_exp, e_hosp, e_phone, e_lic, sel_email))
+                            c.execute("UPDATE users SET name=? WHERE email=?", (e_name, sel_email))
+                            conn.commit()
+                            conn.close()
+                            st.success("Doctor updated successfully!")
+                            st.rerun()
+            else:
+                st.info("No doctors found.")
+
+        # --- DELETE DOCTOR ---
+        with doc_tabs[2]:
+            if all_docs:
+                del_sel = st.selectbox("Select Doctor to Delete", list(doc_dict.keys()), key="del_sel")
+                del_email = doc_dict[del_sel]
+                
+                st.warning(f"Are you sure you want to permanently delete **{del_sel}**? This cannot be undone.")
+                if st.button("🗑️ Yes, Delete Doctor", type="primary"):
+                    conn = sqlite3.connect('app.db')
+                    c = conn.cursor()
+                    # Optional: fetch paths to delete files if needed
+                    c.execute("DELETE FROM doctors WHERE email=?", (del_email,))
+                    c.execute("DELETE FROM users WHERE email=? AND role='Doctor'", (del_email,))
+                    conn.commit()
+                    conn.close()
+                    st.success("Doctor deleted.")
+                    st.rerun()
+            else:
+                st.info("No doctors found.")
